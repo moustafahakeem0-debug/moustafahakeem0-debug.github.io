@@ -135,3 +135,25 @@ footer{border-top:1px solid var(--line);padding:28px 6vw;color:var(--mute);font-
 /* reveal fallback (no JS) */
 .js .reveal{opacity:0;transform:translateY(40px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}}
+
+/* LOGOS */
+.logos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.logo-card{position:relative;aspect-ratio:1;border-radius:var(--r);background:var(--bg);overflow:hidden;display:grid;place-items:center;padding:14%;border:1px solid var(--line);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.logo-card.wide{grid-column:span 2;aspect-ratio:2/1}
+.logo-card img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.logo-card.cover{padding:0}.logo-card.cover img{width:100%;height:100%;object-fit:cover}
+.logo-card:hover{transform:translateY(-6px)}.logo-card:hover img{transform:scale(1.06)}
+.logo-card figcaption{position:absolute;inset-inline:12px;bottom:12px;padding:8px 14px;border-radius:12px;background:#0a0908cc;backdrop-filter:blur(8px);font-size:.85rem;font-weight:600;display:flex;justify-content:space-between;gap:8px;opacity:0;transform:translateY(8px);transition:.35s}
+.logo-card figcaption small{color:var(--gold2);font-family:var(--en);font-weight:400}
+.logo-card:hover figcaption{opacity:1;transform:none}
+@media(hover:none){.logo-card figcaption{opacity:1;transform:none}}
+@media(max-width:900px){.logos{grid-template-columns:1fr 1fr}}
+
+/* TOOLS */
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.tool{padding:24px 18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,#16130f,#0d0b09);display:flex;flex-direction:column;gap:4px;transition:.3s}
+.tool b{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-family:var(--en);font-weight:800;color:var(--c);border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);margin-bottom:10px}
+.tool span{font-family:var(--en);font-weight:700}
+.tool small{color:var(--mute);font-size:.8rem}
+.tool:hover{border-color:var(--c);transform:translateY(-4px);box-shadow:0 14px 40px -18px var(--c)}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,1fr)}}
