@@ -17,12 +17,12 @@ if (canvas && !reduce) {
   // gold liquid blob
   const geo = new THREE.IcosahedronGeometry(1.6, small ? 32 : 64);
   const base = geo.attributes.position.array.slice();
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xd9b26f, metalness: 1, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, iridescence: 0.4 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x7a1422, metalness: 1, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, iridescence: 0.4 });
   const blob = new THREE.Mesh(geo, mat);
   scene.add(blob);
 
   // wire ring
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.012, 8, 200), new THREE.MeshBasicMaterial({ color: 0xd9b26f, transparent: true, opacity: 0.45 }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.012, 8, 200), new THREE.MeshBasicMaterial({ color: 0xf3e9dc, transparent: true, opacity: 0.45 }));
   ring.rotation.x = 1.2; scene.add(ring);
   const ring2 = ring.clone(); ring2.scale.setScalar(1.25); ring2.rotation.set(1.9, 0.4, 0); ring2.material = ring.material.clone(); ring2.material.opacity = 0.2; scene.add(ring2);
 
@@ -31,14 +31,14 @@ if (canvas && !reduce) {
   for (let i = 0; i < N; i++) { const r = 3 + Math.random() * 6, t = Math.random() * 6.283, p = Math.acos(2 * Math.random() - 1);
     pos.set([r * Math.sin(p) * Math.cos(t), r * Math.sin(p) * Math.sin(t), r * Math.cos(p)], i * 3); }
   const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const stars = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xf4dca3, size: 0.03, transparent: true, opacity: 0.8 }));
+  const stars = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xf3e9dc, size: 0.03, transparent: true, opacity: 0.8 }));
   scene.add(stars);
 
   // lights
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
   const l1 = new THREE.PointLight(0xfff0d0, 60); l1.position.set(4, 4, 5); scene.add(l1);
-  const l2 = new THREE.PointLight(0x8a5cff, 40); l2.position.set(-5, -2, 3); scene.add(l2);
-  const l3 = new THREE.PointLight(0xd9b26f, 30); l3.position.set(0, -4, -3); scene.add(l3);
+  const l2 = new THREE.PointLight(0xc0304a, 50); l2.position.set(-5, -2, 3); scene.add(l2);
+  const l3 = new THREE.PointLight(0xf3e9dc, 25); l3.position.set(0, -4, -3); scene.add(l3);
 
   function place() {
     const w = canvas.clientWidth, h = canvas.clientHeight;

@@ -25,22 +25,38 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
   if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: "200px" });
-(window.WORKS || []).forEach(w => {
+(window.VIDEOS || []).forEach(w => {
+  w.type = "video";
   const el = document.createElement("figure");
-  el.className = "item reveal"; el.dataset.type = w.type; el.dataset.nar = w.ar; el.dataset.nen = w.en;
-  const ratio = `aspect-ratio:${w.w}/${w.h}`;
-  el.innerHTML = w.type === "video"
-    ? `<video muted loop playsinline preload="none" poster="${w.poster}" data-src="${w.src}" style="${ratio}"></video><span class="play">▶</span>`
-    : `<img loading="lazy" decoding="async" src="${w.src}" alt="${w.en} — ${w.cat}" style="${ratio}">`;
-  el.insertAdjacentHTML("beforeend", `<figcaption class="tag"><b>${w.ar}</b><small>${w.cat}</small></figcaption>`);
+  el.className = "item reveal"; el.dataset.nar = w.ar; el.dataset.nen = w.en;
+  el.innerHTML = `<video muted loop playsinline preload="none" poster="${w.poster}" data-src="${w.src}" style="aspect-ratio:${w.w}/${w.h}"></video><span class="play">▶</span>`
+    + `<figcaption class="tag"><b>${w.ar}</b><small>${w.cat}</small></figcaption>`;
   el.onclick = () => openLB(w);
   grid.appendChild(el);
-  if (w.type === "video") io.observe($("video", el));
+  io.observe($("video", el));
 });
-$$(".filters button").forEach(b => b.onclick = () => {
-  $$(".filters button").forEach(x => x.classList.toggle("on", x === b));
-  $$(".item").forEach(it => it.classList.toggle("hide", b.dataset.f !== "all" && it.dataset.type !== b.dataset.f));
-  window.ScrollTrigger && ScrollTrigger.refresh();
+
+/* client showcase: main piece in the middle, the rest on both sides; click a side piece to feature it */
+const clients = $("#clients");
+(window.CLIENTS || []).forEach(c => {
+  const el = document.createElement("article");
+  el.className = "client reveal";
+  const thumb = (it, i) => `<button class="th" data-i="${i}" aria-label="${c.en} ${i + 1}"><img loading="lazy" decoding="async" src="${it.src}" alt=""></button>`;
+  const rest = c.items.map(thumb).slice(1);
+  el.innerHTML = `<div class="side a">${rest.filter((_, i) => i % 2 === 0).join("")}</div>
+    <figure class="main"><img loading="lazy" decoding="async" src="${c.items[0].src}" alt="${c.en} — ${c.cat}"></figure>
+    <div class="side b">${rest.filter((_, i) => i % 2).join("")}</div>
+    <h3 class="cname"><span data-ar="${c.ar}" data-en="${c.en}">${c.ar}</span><small>${c.cat} · ${c.items.length}</small></h3>`;
+  const main = $(".main img", el);
+  let cur = 0;
+  $$(".th", el).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; cur = i;
+    $$(".th", el).forEach(x => x.classList.toggle("on", x === b));
+    main.style.opacity = 0;
+    setTimeout(() => { main.onload = () => main.style.opacity = 1; main.src = c.items[i].src; }, 180);
+  });
+  $(".main", el).onclick = () => openLB({ type: "image", src: c.items[cur].src, en: c.en, ar: c.ar, cat: c.cat });
+  clients.appendChild(el);
 });
 
 /* lightbox */
@@ -60,7 +76,7 @@ setLang(lang);
 /* cursor */
 const cur = $(".cursor");
 addEventListener("pointermove", e => { cur.style.left = e.clientX + "px"; cur.style.top = e.clientY + "px"; });
-document.addEventListener("pointerover", e => cur.classList.toggle("big", !!e.target.closest("a,button,.item")));
+document.addEventListener("pointerover", e => cur.classList.toggle("big", !!e.target.closest("a,button,.item,.main")));
 
 /* 3D tilt + glow on cards */
 $$(".tilt").forEach(c => {
