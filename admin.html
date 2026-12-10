@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم — Moustafa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0708;--bg2:#150b0d;--card:#1c1012;--line:#f3e9dc1f;--txt:#f3e9dc;--mute:#b3a597;--acc:#b8384d;--acc2:#7a1422;--ok:#3fb27f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Cairo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px}
+button:hover{border-color:var(--acc)}
+button.pri{background:linear-gradient(135deg,#a3253a,var(--acc2));border-color:transparent;font-weight:700}
+button.ico{padding:4px 8px;min-width:34px}
+input{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:100%}
+input:focus{outline:none;border-color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:#0b0708ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:18px;margin:0 0 0 auto}
+#status{color:var(--mute);font-size:13px}
+#status.dirty{color:#e7b04a}#status.ok{color:var(--ok)}#status.err{color:#ff6b6b}
+.tabs{display:flex;gap:6px;padding:16px 20px 0}
+.tabs button.on{background:var(--acc2);border-color:var(--acc)}
+main{padding:16px 20px 80px;max-width:1300px;margin:auto}
+.help{color:var(--mute);font-size:13px;margin:0 0 14px}
+.client{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.client.hid{opacity:.45}
+.row{display:grid;grid-template-columns:auto 56px 1fr 1fr 1fr auto auto;gap:10px;align-items:center;padding:10px}
+.row img{width:56px;height:70px;object-fit:cover;border-radius:8px;background:#000}
+.grip{cursor:grab;color:var(--mute);font-size:20px;padding:0 4px;user-select:none}
+.count{color:var(--mute);font-size:13px;white-space:nowrap}
+.btns{display:flex;gap:4px;flex-wrap:wrap}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:0 10px 12px}
+.it{position:relative;background:#000;border:2px solid transparent;border-radius:10px;overflow:hidden}
+.it img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.it.main{border-color:var(--acc)}
+.it.hid img{opacity:.25;filter:grayscale(1)}
+.it .bar{display:flex;justify-content:space-between;gap:2px;padding:4px;background:#000c}
+.it .bar button{padding:2px 6px;font-size:13px;border-radius:6px;min-width:0}
+.it .badge{position:absolute;top:6px;right:6px;background:var(--acc);font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}
+.it .num{position:absolute;top:6px;left:6px;background:#000a;font-size:11px;padding:1px 6px;border-radius:20px}
+.drag-over{outline:2px dashed var(--acc);outline-offset:2px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vid.hid{opacity:.45}
+.vid img{display:block;width:100%;aspect-ratio:9/12;object-fit:cover}
+.vid .f{padding:8px;display:grid;gap:6px}
+dialog{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:14px;max-width:520px}
+dialog::backdrop{background:#000a}
+dialog ol{padding-inline-start:20px;color:var(--mute);font-size:14px}
+@media(max-width:800px){.row{grid-template-columns:auto 48px 1fr auto}.row .en,.row .cat{grid-column:3}.row .count{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة التحكم</h1>
+  <span id="status">جاري التحميل…</span>
+  <button class="pri" id="save">💾 حفظ ونشر</button>
+  <button id="dl" title="تنزيل الملف لو مش عايز تستخدم GitHub">⬇ تنزيل data.js</button>
+  <button id="gh">⚙ ربط GitHub</button>
+  <a href="./" target="_blank"><button>👁 الموقع</button></a>
+</header>
+<div class="tabs"><button class="on" data-t="c">العملاء والتصميمات</button><button data-t="v">فيديوهات AI</button></div>
+<main id="view"></main>
+
+<dialog id="dlg">
+  <h3>ربط GitHub (مرة واحدة بس)</h3>
+  <ol>
+    <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">صفحة إنشاء Token</a>.</li>
+    <li>الاسم: portfolio-admin. Repository access: Only select → <b>moustafahakeem0-debug.github.io</b>.</li>
+    <li>Permissions → Repository → <b>Contents: Read and write</b>. وبعدين Generate.</li>
+    <li>انسخ الـ Token والصقه هنا. بيتحفظ في المتصفح ده بس.</li>
+  </ol>
+  <input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
+  <p style="display:flex;gap:8px;justify-content:flex-end"><button id="tokdel">مسح</button><button class="pri" id="tokok">حفظ</button></p>
+</dialog>
+
+<script>
+const OWNER = "moustafahakeem0-debug", REPO = "moustafahakeem0-debug.github.io", PATH = "assets/data.js";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+let C = [], V = [], sha = null, tab = "c", open = new Set(), dirty = false;
+const $ = s => document.querySelector(s);
+const tok = () => localStorage.getItem("gh_token") || "";
+
+/* tiny element builder: text always goes through textContent/value, never innerHTML */
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e) e[k] = v; else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(k => k != null && e.append(k));
+  return e;
+}
+function status(t, cls = "") { const s = $("#status"); s.textContent = t; s.className = cls; }
+function touch() { dirty = true; status("فيه تعديلات مش محفوظة", "dirty"); }
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+function b64enc(str) {
+  const b = new TextEncoder().encode(str); let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function parse(js) {
+  const w = {}; new Function("window", js)(w);
+  if (!Array.isArray(w.CLIENTS) || !Array.isArray(w.VIDEOS)) throw new Error("data.js format");
+  return w;
+}
+const serialize = () => `window.CLIENTS=${JSON.stringify(C)};\nwindow.VIDEOS=${JSON.stringify(V)};\n`;
+
+async function load() {
+  try {
+    let js;
+    if (tok()) { // fresh copy from GitHub, so we never save over newer data
+      const r = await fetch(API + "?ref=main&t=" + Date.now(), { headers: { Authorization: "Bearer " + tok() } });
+      if (!r.ok) throw new Error("GitHub " + r.status);
+      const j = await r.json(); sha = j.sha; js = b64dec(j.content);
+    } else js = await (await fetch(PATH + "?t=" + Date.now())).text();
+    const w = parse(js); C = w.CLIENTS; V = w.VIDEOS;
+    status(tok() ? "متربط بـ GitHub ✓" : "مش متربط بـ GitHub — اضغط ⚙ ربط GitHub عشان تقدر تنشر", tok() ? "ok" : "");
+    render();
+  } catch (e) { status("مشكلة في التحميل: " + e.message, "err"); }
+}
+
+async function save() {
+  if (!tok()) { $("#dlg").showModal(); return; }
+  status("جاري النشر…");
+  try {
+    const body = { message: "Update portfolio from dashboard", content: b64enc(serialize()), branch: "main" };
+    if (sha) body.sha = sha;
+    const r = await fetch(API, { method: "PUT", headers: { Authorization: "Bearer " + tok(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(r.status === 409 ? "الملف اتغير من مكان تاني، اعمل ريفريش للصفحة" : (j.message || r.status));
+    sha = j.content.sha; dirty = false;
+    status("اتنشر ✓ الموقع هيتحدث خلال دقيقة أو اتنين", "ok");
+  } catch (e) { status("ماتنشرش: " + e.message, "err"); }
+}
+
+function move(arr, i, j) { if (j < 0 || j >= arr.length) return; arr.splice(j, 0, arr.splice(i, 1)[0]); touch(); render(); }
+function dnd(el, arr, i, group) { // native drag & drop reorder inside one list
+  el.draggable = true;
+  el.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", group + ":" + i); e.stopPropagation(); });
+  el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("drag-over"); });
+  el.addEventListener("dragleave", () => el.classList.remove("drag-over"));
+  el.addEventListener("drop", e => {
+    e.preventDefault(); e.stopPropagation(); el.classList.remove("drag-over");
+    const [g, from] = e.dataTransfer.getData("text/plain").split(":");
+    if (g === group && +from !== i) move(arr, +from, i);
+  });
+}
+const field = (obj, k, ph, cls) => h("input", { value: obj[k] || "", placeholder: ph, className: cls || "", oninput: e => { obj[k] = e.target.value; touch(); } });
+
+function renderClients() {
+  const v = $("#view");
+  v.append(h("p", { className: "help" }, "اسحب العميل أو استخدم ▲▼ عشان ترتّب العملاء. افتح العميل (▾) عشان تختار التصميم الأساسي ★ وترتّب الباقي أو تخفيه 👁. أول تصميم هو اللي بيظهر في النص."));
+  C.forEach((c, ci) => {
+    const shown = c.items.filter(x => !x.hidden);
+    const first = shown[0] || c.items[0];
+    const box = h("div", { className: "client" + (c.hidden ? " hid" : "") });
+    const row = h("div", { className: "row" },
+      h("span", { className: "grip", title: "اسحب" }, "⋮⋮"),
+      h("img", { src: first.src, loading: "lazy", alt: "" }),
+      field(c, "ar", "الاسم بالعربي", "ar"), field(c, "en", "Name in English", "en"), field(c, "cat", "المجال", "cat"),
+      h("span", { className: "count" }, `${shown.length} / ${c.items.length}`),
+      h("div", { className: "btns" },
+        h("button", { className: "ico", title: "لفوق", onclick: () => move(C, ci, ci - 1) }, "▲"),
+        h("button", { className: "ico", title: "لتحت", onclick: () => move(C, ci, ci + 1) }, "▼"),
+        h("button", { className: "ico", title: c.hidden ? "إظهار العميل" : "إخفاء العميل", onclick: () => { c.hidden = !c.hidden || undefined; touch(); render(); } }, c.hidden ? "🙈" : "👁"),
+        h("button", { className: "ico", title: "التصميمات", onclick: () => { open.has(c.key) ? open.delete(c.key) : open.add(c.key); render(); } }, open.has(c.key) ? "▴" : "▾")));
+    dnd(row, C, ci, "c");
+    box.append(row);
+    if (open.has(c.key)) {
+      const grid = h("div", { className: "items" });
+      const mainIdx = c.items.findIndex(x => !x.hidden);
+      c.items.forEach((it, ii) => {
+        const card = h("div", { className: "it" + (ii === mainIdx ? " main" : "") + (it.hidden ? " hid" : "") },
+          h("img", { src: it.src, loading: "lazy", alt: "" }),
+          ii === mainIdx ? h("span", { className: "badge" }, "الأساسي") : null,
+          h("span", { className: "num" }, ii + 1),
+          h("div", { className: "bar" },
+            h("button", { title: "اجعله الأساسي", onclick: () => { it.hidden = undefined; move(c.items, ii, 0); } }, "★"),
+            h("button", { title: "قبل", onclick: () => move(c.items, ii, ii - 1) }, "▶"),
+            h("button", { title: "بعد", onclick: () => move(c.items, ii, ii + 1) }, "◀"),
+            h("button", { title: it.hidden ? "إظهار" : "إخفاء", onclick: () => { it.hidden = !it.hidden || undefined; touch(); render(); } }, it.hidden ? "🙈" : "👁")));
+        dnd(card, c.items, ii, "i" + ci);
+        grid.append(card);
+      });
+      box.append(grid);
+    }
+    v.append(box);
+  });
+}
+
+function renderVideos() {
+  const v = $("#view");
+  v.append(h("p", { className: "help" }, "اسحب الفيديو أو استخدم ◀ ▶ عشان ترتّب. 👁 لإخفاء الفيديو من الموقع. أول فيديو هو اللي بيظهر الأول."));
+  const g = h("div", { className: "vids" });
+  V.forEach((w, i) => {
+    const card = h("div", { className: "vid" + (w.hidden ? " hid" : "") },
+      h("img", { src: w.poster, loading: "lazy", alt: "" }),
+      h("div", { className: "f" },
+        field(w, "ar", "الاسم بالعربي"), field(w, "en", "Name in English"), field(w, "cat", "المجال"),
+        h("div", { className: "btns" },
+          h("span", { className: "count" }, "#" + (i + 1)),
+          h("button", { className: "ico", title: "قبل", onclick: () => move(V, i, i - 1) }, "▶"),
+          h("button", { className: "ico", title: "بعد", onclick: () => move(V, i, i + 1) }, "◀"),
+          h("button", { className: "ico", title: "أول واحد", onclick: () => move(V, i, 0) }, "★"),
+          h("button", { className: "ico", title: w.hidden ? "إظهار" : "إخفاء", onclick: () => { w.hidden = !w.hidden || undefined; touch(); render(); } }, w.hidden ? "🙈" : "👁"))));
+    dnd(card, V, i, "v");
+    g.append(card);
+  });
+  v.append(g);
+}
+
+function render() {
+  const y = scrollY; $("#view").replaceChildren();
+  tab === "c" ? renderClients() : renderVideos();
+  scrollTo(0, y);
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.t; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); render();
+});
+$("#save").onclick = save;
+$("#dl").onclick = () => {
+  const a = h("a", { href: URL.createObjectURL(new Blob([serialize()], { type: "text/javascript" })), download: "data.js" }); a.click();
+};
+$("#gh").onclick = () => { $("#tok").value = tok(); $("#dlg").showModal(); };
+$("#tokok").onclick = () => { localStorage.setItem("gh_token", $("#tok").value.trim()); $("#dlg").close(); if (!dirty) load(); else status("اتربط ✓ دوس حفظ ونشر", "ok"); };
+$("#tokdel").onclick = () => { localStorage.removeItem("gh_token"); $("#tok").value = ""; $("#dlg").close(); status("اتمسح الربط"); };
+load();
+</script>
+</body>
+</html>

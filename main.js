@@ -25,7 +25,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
   if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: "200px" });
-(window.VIDEOS || []).forEach(w => {
+(window.VIDEOS || []).filter(w => !w.hidden).forEach(w => {
   w.type = "video";
   const el = document.createElement("figure");
   el.className = "item reveal"; el.dataset.nar = w.ar; el.dataset.nen = w.en;
@@ -38,7 +38,9 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 
 /* client showcase: main piece in the middle, the rest on both sides; click a side piece to feature it */
 const clients = $("#clients");
-(window.CLIENTS || []).forEach(c => {
+(window.CLIENTS || []).filter(c => !c.hidden)
+  .map(c => ({ ...c, items: c.items.filter(it => !it.hidden) })).filter(c => c.items.length)
+  .forEach(c => {
   const el = document.createElement("article");
   el.className = "client reveal";
   const thumb = (it, i) => `<button class="th" data-i="${i}" aria-label="${c.en} ${i + 1}"><img loading="lazy" decoding="async" src="${it.src}" alt=""></button>`;
