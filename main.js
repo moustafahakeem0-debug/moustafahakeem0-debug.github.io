@@ -20,6 +20,16 @@ function setLang(l) {
 }
 $("#lang").onclick = () => setLang(lang === "ar" ? "en" : "ar");
 
+/* light / dark toggle (saved; applied before paint in <head>) */
+const themeBtn = $("#theme"), root = document.documentElement;
+const paintTheme = () => themeBtn.textContent = root.dataset.theme === "dark" ? "☀" : "☾";
+themeBtn.onclick = () => {
+  if (root.dataset.theme === "dark") { delete root.dataset.theme; localStorage.setItem("theme", "light"); }
+  else { root.dataset.theme = "dark"; localStorage.setItem("theme", "dark"); }
+  paintTheme();
+};
+paintTheme();
+
 /* works grid */
 const grid = $("#grid");
 const io = new IntersectionObserver(es => es.forEach(e => {
