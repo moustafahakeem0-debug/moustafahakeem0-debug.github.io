@@ -6,6 +6,7 @@ $("#y").textContent = new Date().getFullYear();
 /* contact links */
 const wa = $("#wa"), mail = $("#mail");
 if (cfg.whatsapp) wa.href = "https://wa.me/" + cfg.whatsapp; else wa.href = "https://www.linkedin.com/in/moustafa-abdelhakim/";
+$("#fab").href = wa.href;
 if (cfg.email) mail.href = "mailto:" + cfg.email; else mail.remove();
 
 /* language toggle */
@@ -37,16 +38,17 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 });
 
 /* client showcase: main piece in the middle, the rest on both sides; click a side piece to feature it */
-const clients = $("#clients");
+const clients = $("#clients"), jump = $("#jump");
 (window.CLIENTS || []).filter(c => !c.hidden)
   .map(c => ({ ...c, items: c.items.filter(it => !it.hidden) })).filter(c => c.items.length)
   .forEach(c => {
   const el = document.createElement("article");
-  el.className = "client reveal";
+  el.className = "client reveal"; el.id = "c-" + c.key;
+  jump.insertAdjacentHTML("beforeend", `<a href="#c-${c.key}" data-ar="${c.ar}" data-en="${c.en}">${c.ar}</a>`);
   const thumb = (it, i) => `<button class="th" data-i="${i}" aria-label="${c.en} ${i + 1}"><img loading="lazy" decoding="async" src="${it.src}" alt=""></button>`;
   const rest = c.items.map(thumb).slice(1);
   el.innerHTML = `<div class="side a">${rest.filter((_, i) => i % 2 === 0).join("")}</div>
-    <figure class="main"><img loading="lazy" decoding="async" src="${c.items[0].src}" alt="${c.en} — ${c.cat}"></figure>
+    <figure class="main tilt"><img loading="lazy" decoding="async" src="${c.items[0].src}" alt="${c.en} — ${c.cat}"></figure>
     <div class="side b">${rest.filter((_, i) => i % 2).join("")}</div>
     <h3 class="cname"><span data-ar="${c.ar}" data-en="${c.en}">${c.ar}</span><small>${c.cat} · ${c.items.length}</small></h3>`;
   const main = $(".main img", el);
@@ -75,10 +77,13 @@ addEventListener("keydown", e => e.key === "Escape" && closeLB());
 
 setLang(lang);
 
-/* cursor */
-const cur = $(".cursor");
-addEventListener("pointermove", e => { cur.style.left = e.clientX + "px"; cur.style.top = e.clientY + "px"; });
-document.addEventListener("pointerover", e => cur.classList.toggle("big", !!e.target.closest("a,button,.item,.main")));
+/* highlight the client chip of the showcase in view */
+const chipIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  $$("a", jump).forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
+  $(`a[href="#${e.target.id}"]`, jump)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+}), { rootMargin: "-45% 0px -45% 0px" });
+$$(".client").forEach(c => chipIO.observe(c));
 
 /* 3D tilt + glow on cards */
 $$(".tilt").forEach(c => {
