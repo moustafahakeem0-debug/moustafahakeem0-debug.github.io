@@ -46,8 +46,11 @@ button.del:hover{border-color:#ff6b6b;background:#ff6b6b22}
 .it .badge{position:absolute;top:6px;right:6px;background:var(--acc);font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}
 .it .num{position:absolute;top:6px;left:6px;background:#000a;font-size:11px;padding:1px 6px;border-radius:20px}
 .drag-over{outline:2px dashed var(--acc);outline-offset:2px}
-.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:200px;border:2px dashed var(--acc);border-radius:10px;color:var(--mute);cursor:pointer;text-align:center;font-size:13px;padding:8px}
-.up b{font-size:30px;color:var(--acc);line-height:1}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:240px;border:3px dashed var(--acc);border-radius:12px;background:#b8384d1f;color:var(--txt);cursor:pointer;text-align:center;font-size:15px;padding:10px}
+.up strong{font-size:18px}.up small{color:var(--mute)}
+.upbtn{background:var(--acc);color:#fff;font-weight:700;font-size:15px;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #b8384d66}
+.upbtn:hover{filter:brightness(1.15)}.upbtn input{display:none}
+.up b{font-size:56px;color:var(--acc);line-height:1}
 .up:hover{background:#b8384d14}
 .up input{display:none}
 .add{display:block;width:100%;margin-top:6px;padding:12px;border-style:dashed}
@@ -193,6 +196,9 @@ function dnd(el, arr, i, group) { // native drag & drop reorder inside one list
 }
 const field = (obj, k, ph, cls) => h("input", { value: obj[k] || "", placeholder: ph, className: cls || "", oninput: e => { obj[k] = e.target.value; touch(); } });
 
+const pick = (c, cls, ...kids) => h("label", { className: cls, title: "رفع تصميمات جديدة للعميل ده" }, ...kids,
+  h("input", { type: "file", accept: "image/*", multiple: true, onchange: e => { open.add(c.key); upload(c, e.target.files); } }));
+
 function renderClients() {
   const v = $("#view");
   v.append(h("p", { className: "help" }, "اسحب العميل أو استخدم ▲▼ عشان ترتّب العملاء. افتح العميل (▾) عشان تختار التصميم الأساسي ★ وترتّب الباقي أو تخفيه 👁. أول تصميم هو اللي بيظهر في النص."));
@@ -205,6 +211,7 @@ function renderClients() {
       h("img", { src: first ? first.local || first.src : "", loading: "lazy", alt: "" }), // client may be empty after moves/deletes
       field(c, "ar", "الاسم بالعربي", "ar"), field(c, "en", "Name in English", "en"), field(c, "cat", "المجال", "cat"),
       h("span", { className: "count" }, `${shown.length} / ${c.items.length}`),
+      pick(c, "upbtn", "＋ رفع تصميمات"),
       h("div", { className: "btns" },
         h("button", { className: "ico", title: "لفوق", onclick: () => move(C, ci, ci - 1) }, "▲"),
         h("button", { className: "ico", title: "لتحت", onclick: () => move(C, ci, ci + 1) }, "▼"),
@@ -214,7 +221,8 @@ function renderClients() {
     dnd(row, C, ci, "c");
     box.append(row);
     if (open.has(c.key)) {
-      const grid = h("div", { className: "items" });
+      const grid = h("div", { className: "items" },
+        pick(c, "up", h("b", {}, "+"), h("strong", {}, "تصميم جديد"), h("small", {}, "دوس واختار صورة أو أكتر")));
       const mainIdx = c.items.findIndex(x => !x.hidden);
       c.items.forEach((it, ii) => {
         const card = h("div", { className: "it" + (ii === mainIdx ? " main" : "") + (it.hidden ? " hid" : "") },
@@ -236,9 +244,6 @@ function renderClients() {
         dnd(card, c.items, ii, "i" + ci);
         grid.append(card);
       });
-      grid.append(h("label", { className: "up", title: "رفع تصميمات جديدة" },
-        h("b", {}, "+"), "رفع تصميمات جديدة", h("small", {}, "تقدر تختار كذا صورة مرة واحدة"),
-        h("input", { type: "file", accept: "image/*", multiple: true, onchange: e => upload(c, e.target.files) })));
       box.append(grid);
     }
     v.append(box);
