@@ -46,6 +46,11 @@ button.del:hover{border-color:#ff6b6b;background:#ff6b6b22}
 .it .badge{position:absolute;top:6px;right:6px;background:var(--acc);font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}
 .it .num{position:absolute;top:6px;left:6px;background:#000a;font-size:11px;padding:1px 6px;border-radius:20px}
 .drag-over{outline:2px dashed var(--acc);outline-offset:2px}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:200px;border:2px dashed var(--acc);border-radius:10px;color:var(--mute);cursor:pointer;text-align:center;font-size:13px;padding:8px}
+.up b{font-size:30px;color:var(--acc);line-height:1}
+.up:hover{background:#b8384d14}
+.up input{display:none}
+.add{display:block;width:100%;margin-top:6px;padding:12px;border-style:dashed}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .vid{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .vid.hid{opacity:.45}
@@ -113,7 +118,8 @@ function parse(js) {
   if (!Array.isArray(w.CLIENTS) || !Array.isArray(w.VIDEOS)) throw new Error("data.js format");
   return w;
 }
-const serialize = () => `window.CLIENTS=${JSON.stringify(C)};\nwindow.VIDEOS=${JSON.stringify(V)};\n`;
+const noLocal = (k, v) => k === "local" ? undefined : v; // "local" = in-browser preview of a just-uploaded file
+const serialize = () => `window.CLIENTS=${JSON.stringify(C, noLocal)};\nwindow.VIDEOS=${JSON.stringify(V, noLocal)};\n`;
 
 async function load() {
   try {
@@ -127,6 +133,36 @@ async function load() {
     status(tok() ? "متربط بـ GitHub ✓" : "مش متربط بـ GitHub — اضغط ⚙ ربط GitHub عشان تقدر تنشر", tok() ? "ok" : "");
     render();
   } catch (e) { status("مشكلة في التحميل: " + e.message, "err"); }
+}
+
+/* new designs: shrink + convert to webp in the browser, upload each file to GitHub, then add to the client */
+async function toWebp(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 900 / bmp.width, 1400 / bmp.height);
+  const cv = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * s), height: Math.round(bmp.height * s) });
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(r => cv.toBlob(r, "image/webp", 0.8));
+  return { blob, w: cv.width, h: cv.height, ext: blob.type === "image/webp" ? "webp" : "png" }; // browsers without webp encode give png
+}
+async function upload(c, files) {
+  if (!tok()) { $("#dlg").showModal(); return; }
+  const list = [...files].filter(f => f.type.startsWith("image/"));
+  for (const [n, f] of list.entries()) {
+    status(`جاري رفع ${n + 1} من ${list.length}…`);
+    try {
+      const { blob, w, h: ht, ext } = await toWebp(f);
+      const path = `assets/works/${c.key}-u${Date.now().toString(36)}${n}.${ext}`;
+      const bytes = new Uint8Array(await blob.arrayBuffer()); let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+        method: "PUT", headers: { Authorization: "Bearer " + tok(), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Upload ${c.en || c.key} design`, content: btoa(bin), branch: "main" }) });
+      if (!r.ok) throw new Error((await r.json()).message || r.status);
+      c.items.push({ src: path, w, h: ht, local: URL.createObjectURL(blob) });
+      touch(); render();
+    } catch (e) { status(`ماترفعش "${f.name}": ${e.message}`, "err"); return; }
+  }
+  status(`اترفع ${list.length} ✓ دوس 💾 حفظ ونشر عشان يظهروا في الموقع`, "dirty");
 }
 
 async function save() {
@@ -166,7 +202,7 @@ function renderClients() {
     const box = h("div", { className: "client" + (c.hidden ? " hid" : "") });
     const row = h("div", { className: "row" },
       h("span", { className: "grip", title: "اسحب" }, "⋮⋮"),
-      h("img", { src: first ? first.src : "", loading: "lazy", alt: "" }), // client may be empty after moves/deletes
+      h("img", { src: first ? first.local || first.src : "", loading: "lazy", alt: "" }), // client may be empty after moves/deletes
       field(c, "ar", "الاسم بالعربي", "ar"), field(c, "en", "Name in English", "en"), field(c, "cat", "المجال", "cat"),
       h("span", { className: "count" }, `${shown.length} / ${c.items.length}`),
       h("div", { className: "btns" },
@@ -182,7 +218,7 @@ function renderClients() {
       const mainIdx = c.items.findIndex(x => !x.hidden);
       c.items.forEach((it, ii) => {
         const card = h("div", { className: "it" + (ii === mainIdx ? " main" : "") + (it.hidden ? " hid" : "") },
-          h("img", { src: it.src, loading: "lazy", alt: "" }),
+          h("img", { src: it.local || it.src, loading: "lazy", alt: "" }),
           ii === mainIdx ? h("span", { className: "badge" }, "الأساسي") : null,
           h("span", { className: "num" }, ii + 1),
           h("div", { className: "bar" },
@@ -200,10 +236,20 @@ function renderClients() {
         dnd(card, c.items, ii, "i" + ci);
         grid.append(card);
       });
+      grid.append(h("label", { className: "up", title: "رفع تصميمات جديدة" },
+        h("b", {}, "+"), "رفع تصميمات جديدة", h("small", {}, "تقدر تختار كذا صورة مرة واحدة"),
+        h("input", { type: "file", accept: "image/*", multiple: true, onchange: e => upload(c, e.target.files) })));
       box.append(grid);
     }
     v.append(box);
   });
+  v.append(h("button", { className: "add", onclick: () => {
+    const ar = prompt("اسم العميل الجديد بالعربي؟"); if (!ar) return;
+    const en = prompt("الاسم بالإنجليزي؟", "") || ar;
+    const key = (en.toLowerCase().replace(/[^a-z0-9]+/g, "") || "client") + Date.now().toString(36).slice(-3);
+    C.push({ key, en, ar, cat: prompt("المجال؟ (مثلاً Beauty أو Travel)", "") || "", items: [] });
+    open.add(key); touch(); render(); scrollTo(0, document.body.scrollHeight);
+  } }, "+ إضافة عميل جديد"));
 }
 
 function renderVideos() {
